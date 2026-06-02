@@ -38,7 +38,7 @@ class Program
         // int myUomId = 850660;
         // DateTimeOffset myDto = new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero);
         // long myUnixTimestamp = myDto.ToUnixTimeMilliseconds();
-        
+
 
         // Set up the request
         // MeterReading myNewMeterReading = new MeterReading
@@ -63,8 +63,8 @@ class Program
         // Find an Asset with a Filter
         QlFilter myQlFilter = new QlFilter
         {
-            Ql = "id = ?",
-            Parameters = [76563656]
+            Ql = "bolIsSite = ?",
+            Parameters = [0]
         };
         List<dynamic> myFilters = new List<dynamic>();
 
@@ -73,14 +73,14 @@ class Program
         FindRequest myFindRequest = new FindRequest
         {
             ClassName = "Asset",
-            Fields = "*",
-            Filters = myFilters
+            Fields = "*"
+            // Filters = myFilters
         };
 
         // Create a new HTTP Client
         HttpClient myFiixClient = new HttpClient();
         string myNewRequestContent = JsonSerializer.Serialize(myFindRequest);
-        
+
         StringContent requestContent = new StringContent(
             myNewRequestContent,
             Encoding.UTF8,
@@ -89,7 +89,7 @@ class Program
 
         Console.WriteLine(myNewRequestContent);
 
-        HttpRequestMessage myNewMessage = new ()
+        HttpRequestMessage myNewMessage = new()
         {
             Content = requestContent,
             Method = HttpMethod.Post,
@@ -104,7 +104,27 @@ class Program
 
         Console.WriteLine(jsonResponse);
         Console.WriteLine(myFindResponse?.ResponseType);
-        Console.WriteLine(myFindResponse?.TotalObjects);
+        
         Console.WriteLine(myFindResponse?.Objects?[0].GetProperty("strName"));
+        
+        foreach (var newAsset in myFindResponse?.Objects)
+        {
+
+            try
+            {
+                Console.WriteLine(newAsset.GetProperty("strName"));
+                Console.WriteLine(newAsset.GetProperty("strDescription"));
+                Console.WriteLine("\n");
+            }
+
+            catch (System.Collections.Generic.KeyNotFoundException)
+            {
+                Console.WriteLine("There was an asset with the key not found.");
+                Console.WriteLine("\n");
+                continue;
+            }
+        }
+
+        Console.WriteLine($"Total assets: {myFindResponse?.TotalObjects}");
     }
 }
